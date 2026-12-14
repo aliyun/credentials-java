@@ -192,6 +192,7 @@ public class RamRoleArnCredentialProvider extends SessionCredentialsProvider {
 
         CredentialModel credentials = this.credentialsProvider.getCredentials();
         Validate.notNull(credentials, "Unable to load original credentials from the providers in RAM role arn.");
+        String credentialPath = credentials.getCredentialPath();
         httpRequest.setUrlParameter("AccessKeyId", credentials.getAccessKeyId());
         if (!StringUtils.isEmpty(credentials.getSecurityToken())) {
             httpRequest.setUrlParameter("SecurityToken", credentials.getSecurityToken());
@@ -227,6 +228,8 @@ public class RamRoleArnCredentialProvider extends SessionCredentialsProvider {
                 .securityToken(result.get("SecurityToken"))
                 .type(AuthConstant.RAM_ROLE_ARN)
                 .providerName(String.format("%s/%s", this.getProviderName(), credentials.getProviderName()))
+                .credentialPath(CredentialPath.appendAction(credentialPath,
+                        CredentialPath.ACTION_ASSUME_ROLE, CredentialPath.TYPE_STS))
                 .expiration(expiration)
                 .build();
         return RefreshResult.builder(credential)

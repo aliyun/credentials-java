@@ -14,6 +14,7 @@ import com.aliyun.credentials.exception.CredentialException;
 import com.aliyun.credentials.models.CredentialModel;
 import com.aliyun.credentials.utils.AuthConstant;
 import com.aliyun.credentials.utils.AuthUtils;
+import com.aliyun.credentials.utils.CredentialPath;
 import com.aliyun.credentials.utils.ProviderName;
 import com.aliyun.credentials.utils.StringUtils;
 import com.aliyun.tea.utils.Validate;
@@ -69,6 +70,14 @@ public class CLIProfileCredentialsProvider implements AlibabaCloudCredentialsPro
             }
         }
         CredentialModel credential = this.credentialsProvider.getCredentials();
+        return wrapCredential(credential);
+    }
+
+    /**
+     * Report the CLI profile as the origin of the material while keeping the
+     * material type and every action the inner provider observed.
+     */
+    CredentialModel wrapCredential(CredentialModel credential) {
         return CredentialModel.builder()
                 .accessKeyId(credential.getAccessKeyId())
                 .accessKeySecret(credential.getAccessKeySecret())
@@ -76,6 +85,8 @@ public class CLIProfileCredentialsProvider implements AlibabaCloudCredentialsPro
                 .expiration(credential.getExpiration())
                 .type(credential.getType())
                 .providerName(String.format("%s/%s", this.getProviderName(), credential.getProviderName()))
+                .credentialPath(CredentialPath.fromProfile(credential.getCredentialPath(),
+                        CredentialPath.SOURCE_CLI_PROFILE, credential.getSecurityToken()))
                 .build();
     }
 
@@ -112,17 +123,19 @@ public class CLIProfileCredentialsProvider implements AlibabaCloudCredentialsPro
                                             .build())
                                     .build();
                         case "RamRoleArn":
+                            String securityToken = profile.getSecurityToken();
+                            boolean usesSts = !StringUtils.isEmpty(securityToken);
                             AlibabaCloudCredentialsProvider innerProvider = StaticCredentialsProvider.builder()
                                     .credential(CredentialModel.builder()
                                             .accessKeyId(Validate.notNull(
                                                     profile.getAccessKeyId(), "AccessKeyId must not be null."))
                                             .accessKeySecret(Validate.notNull(
                                                     profile.getAccessKeySecret(), "AccessKeySecret must not be null."))
-                                            .type(AuthConstant.ACCESS_KEY)
-                                            .providerName(ProviderName.STATIC_AK)
+                                            .securityToken(securityToken)
+                                            .type(usesSts ? AuthConstant.STS : AuthConstant.ACCESS_KEY)
+                                            .providerName(usesSts ? ProviderName.STATIC_STS : ProviderName.STATIC_AK)
                                             .build())
                                     .build();
-                            ;
                             return RamRoleArnCredentialProvider.builder()
                                     .credentialsProvider(innerProvider)
                                     .durationSeconds(profile.getDurationSeconds())

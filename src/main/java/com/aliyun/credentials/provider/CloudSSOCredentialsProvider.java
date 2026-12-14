@@ -4,6 +4,7 @@ import com.aliyun.credentials.exception.CredentialException;
 import com.aliyun.credentials.http.*;
 import com.aliyun.credentials.models.CredentialModel;
 import com.aliyun.credentials.utils.AuthConstant;
+import com.aliyun.credentials.utils.CredentialPath;
 import com.aliyun.credentials.utils.ParameterHelper;
 import com.aliyun.credentials.utils.ProviderName;
 import com.aliyun.credentials.utils.StringUtils;
@@ -124,6 +125,8 @@ public class CloudSSOCredentialsProvider extends SessionCredentialsProvider {
                 .securityToken(result.get("SecurityToken"))
                 .type(AuthConstant.STS)
                 .providerName(this.getProviderName())
+                .credentialPath(CredentialPath.SOURCE_PARAMS + "," + CredentialPath.ACTION_CLOUD_SSO
+                        + "," + CredentialPath.TYPE_STS)
                 .expiration(expiration)
                 .build();
         return RefreshResult.builder(credential)

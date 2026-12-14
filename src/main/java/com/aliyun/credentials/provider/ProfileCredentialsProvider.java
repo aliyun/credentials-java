@@ -86,6 +86,7 @@ public class ProfileCredentialsProvider implements AlibabaCloudCredentialsProvid
                 .accessKeySecret(accessKeySecret)
                 .type(AuthConstant.ACCESS_KEY)
                 .providerName(String.format("%s/%s", this.getProviderName(), ProviderName.STATIC_AK))
+                .credentialPath(CredentialPath.SOURCE_SDK_PROFILE + "," + CredentialPath.TYPE_AK)
                 .build();
     }
 
@@ -119,6 +120,8 @@ public class ProfileCredentialsProvider implements AlibabaCloudCredentialsProvid
                 .securityToken(credential.getSecurityToken())
                 .type(credential.getType())
                 .providerName(String.format("%s/%s", this.getProviderName(), credential.getProviderName()))
+                .credentialPath(CredentialPath.fromProfile(credential.getCredentialPath(),
+                        CredentialPath.SOURCE_SDK_PROFILE, credential.getSecurityToken()))
                 .build();
     }
 
@@ -152,6 +155,8 @@ public class ProfileCredentialsProvider implements AlibabaCloudCredentialsProvid
                 .securityToken(credential.getSecurityToken())
                 .type(credential.getType())
                 .providerName(String.format("%s/%s", this.getProviderName(), credential.getProviderName()))
+                .credentialPath(CredentialPath.fromProfile(credential.getCredentialPath(),
+                        CredentialPath.SOURCE_SDK_PROFILE, credential.getSecurityToken()))
                 .build();
     }
 
@@ -178,6 +183,8 @@ public class ProfileCredentialsProvider implements AlibabaCloudCredentialsProvid
                 .securityToken(credential.getSecurityToken())
                 .type(credential.getType())
                 .providerName(String.format("%s/%s", this.getProviderName(), credential.getProviderName()))
+                .credentialPath(CredentialPath.fromProfile(credential.getCredentialPath(),
+                        CredentialPath.SOURCE_SDK_PROFILE, credential.getSecurityToken()))
                 .build();
     }
 
@@ -198,6 +205,8 @@ public class ProfileCredentialsProvider implements AlibabaCloudCredentialsProvid
                 .securityToken(credential.getSecurityToken())
                 .type(credential.getType())
                 .providerName(String.format("%s/%s", this.getProviderName(), credential.getProviderName()))
+                .credentialPath(CredentialPath.fromProfile(credential.getCredentialPath(),
+                        CredentialPath.SOURCE_SDK_PROFILE, credential.getSecurityToken()))
                 .build();
     }
 

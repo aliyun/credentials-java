@@ -1,3 +1,7 @@
+2026-12-14 Version: 1.0.9
+1.feat: credential results now carry an optional CredentialPath snapshot (credentialPath).
+2.fix: align credential paths with the credential User-Agent specification and related backward-compatible fixes.
+
 2026-09-18 Version: 1.0.8
 1.fix: parse OAuth /v1/exchange fields as PascalCase (#109).
 

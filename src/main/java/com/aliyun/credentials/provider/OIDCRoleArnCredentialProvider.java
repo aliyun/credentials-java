@@ -27,6 +27,17 @@ public class OIDCRoleArnCredentialProvider extends SessionCredentialsProvider {
 
     private volatile String oidcToken;
     private String oidcTokenFilePath;
+    /**
+     * Token supplied as a parameter or through the environment when the
+     * provider was built. A configured token wins over the token file, which
+     * is read again on every refresh.
+     */
+    private String configuredOIDCToken;
+    /**
+     * Where the token comes from, recorded when the provider is built so the
+     * acquisition path reports the real source instead of guessing later.
+     */
+    private String oidcTokenSource;
 
     /**
      * An identifier for the assumed role session.
@@ -99,6 +110,9 @@ public class OIDCRoleArnCredentialProvider extends SessionCredentialsProvider {
         if (!StringUtils.isEmpty(AuthUtils.getEnvironmentRoleSessionName())) {
             this.roleSessionName = AuthUtils.getEnvironmentRoleSessionName();
         }
+        // This legacy constructor always exchanges the token read from a file.
+        this.oidcTokenSource = resolveOIDCTokenSource(null, null,
+                !StringUtils.isEmpty(oidcTokenFilePath));
     }
 
     @Deprecated
@@ -137,10 +151,14 @@ public class OIDCRoleArnCredentialProvider extends SessionCredentialsProvider {
             throw new IllegalArgumentException("OIDCProviderArn or environment variable ALIBABA_CLOUD_OIDC_PROVIDER_ARN cannot be empty.");
         }
 
+        this.configuredOIDCToken = !StringUtils.isEmpty(builder.oidcToken)
+                ? builder.oidcToken : AuthUtils.getEnvironmentOIDCToken();
         this.oidcTokenFilePath = builder.oidcTokenFilePath == null ? AuthUtils.getEnvironmentOIDCTokenFilePath() : builder.oidcTokenFilePath;
-        if (StringUtils.isEmpty(this.oidcTokenFilePath)) {
+        if (StringUtils.isEmpty(this.configuredOIDCToken) && StringUtils.isEmpty(this.oidcTokenFilePath)) {
             throw new IllegalArgumentException("OIDCTokenFilePath or environment variable ALIBABA_CLOUD_OIDC_TOKEN_FILE cannot be empty.");
         }
+        this.oidcTokenSource = resolveOIDCTokenSource(builder.oidcToken, AuthUtils.getEnvironmentOIDCToken(),
+                builder.oidcTokenFilePath != null);
 
         this.regionId = builder.regionId;
         this.policy = builder.policy;
@@ -159,6 +177,24 @@ public class OIDCRoleArnCredentialProvider extends SessionCredentialsProvider {
                 this.STSEndpoint = "sts.aliyuncs.com";
             }
         }
+    }
+
+    /**
+     * Record where the OIDC token comes from: an explicit token, the
+     * environment token, an explicit token file or the environment token file,
+     * in that order of precedence.
+     */
+    static String resolveOIDCTokenSource(String explicitToken, String environmentToken, boolean explicitTokenFile) {
+        if (!StringUtils.isEmpty(explicitToken)) {
+            return CredentialPath.SOURCE_PARAMS;
+        }
+        if (!StringUtils.isEmpty(environmentToken)) {
+            return CredentialPath.SOURCE_ENV;
+        }
+        if (explicitTokenFile) {
+            return CredentialPath.SOURCE_PARAMS + "," + CredentialPath.SOURCE_OIDC_FILE;
+        }
+        return CredentialPath.SOURCE_ENV + "," + CredentialPath.SOURCE_OIDC_FILE;
     }
 
     public static Builder builder() {
@@ -183,7 +219,8 @@ public class OIDCRoleArnCredentialProvider extends SessionCredentialsProvider {
     }
 
     public RefreshResult<CredentialModel> getNewSessionCredentials(CompatibleUrlConnClient client) throws UnsupportedEncodingException {
-        String token = AuthUtils.getOIDCToken(oidcTokenFilePath);
+        String token = StringUtils.isEmpty(this.configuredOIDCToken)
+                ? AuthUtils.getOIDCToken(oidcTokenFilePath) : this.configuredOIDCToken;
         this.oidcToken = token;
         ParameterHelper parameterHelper = new ParameterHelper();
         HttpRequest httpRequest = new HttpRequest();
@@ -246,6 +283,8 @@ public class OIDCRoleArnCredentialProvider extends SessionCredentialsProvider {
                 .securityToken(result.get("SecurityToken"))
                 .type(AuthConstant.OIDC_ROLE_ARN)
                 .providerName(this.getProviderName())
+                .credentialPath(this.oidcTokenSource + "," + CredentialPath.ACTION_OIDC + ","
+                        + CredentialPath.TYPE_STS)
                 .expiration(expiration)
                 .build();
         return RefreshResult.builder(credential)
@@ -347,6 +386,8 @@ public class OIDCRoleArnCredentialProvider extends SessionCredentialsProvider {
 
         Builder oidcTokenFilePath(String oidcTokenFilePath);
 
+        Builder oidcToken(String oidcToken);
+
         @Deprecated
         Builder regionId(String regionId);
 
@@ -374,6 +415,7 @@ public class OIDCRoleArnCredentialProvider extends SessionCredentialsProvider {
         private String roleArn;
         private String oidcProviderArn;
         private String oidcTokenFilePath;
+        private String oidcToken;
         private String regionId;
         private String policy;
         private Integer connectionTimeout;
@@ -404,6 +446,11 @@ public class OIDCRoleArnCredentialProvider extends SessionCredentialsProvider {
 
         public Builder oidcTokenFilePath(String oidcTokenFilePath) {
             this.oidcTokenFilePath = oidcTokenFilePath;
+            return this;
+        }
+
+        public Builder oidcToken(String oidcToken) {
+            this.oidcToken = oidcToken;
             return this;
         }
 

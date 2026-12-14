@@ -70,6 +70,7 @@ public class DefaultCredentialsProvider implements AlibabaCloudCredentialsProvid
                                 .expiration(credential.getExpiration())
                                 .type(credential.getType())
                                 .providerName(String.format("%s/%s", this.getProviderName(), credential.getProviderName()))
+                                .credentialPath(credential.getCredentialPath())
                                 .build();
                     }
                 } catch (Exception e) {
@@ -89,6 +90,7 @@ public class DefaultCredentialsProvider implements AlibabaCloudCredentialsProvid
                             .expiration(credential.getExpiration())
                             .type(credential.getType())
                             .providerName(String.format("%s/%s", this.getProviderName(), credential.getProviderName()))
+                            .credentialPath(credential.getCredentialPath())
                             .build();
                 }
             } catch (Exception e) {

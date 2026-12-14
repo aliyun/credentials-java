@@ -17,6 +17,7 @@ public class AuthUtils {
     private static volatile String environmentRoleSessionName;
     private static volatile String environmentOIDCProviderArn;
     private static volatile String environmentOIDCTokenFilePath;
+    private static volatile String environmentOIDCToken;
     private static volatile String privateKey;
     private static volatile String OIDCToken;
     private static volatile Boolean disableCLIProfile;
@@ -192,6 +193,16 @@ public class AuthUtils {
 
     public static void setEnvironmentOIDCTokenFilePath(String environmentOIDCTokenFilePath) {
         AuthUtils.environmentOIDCTokenFilePath = environmentOIDCTokenFilePath;
+    }
+
+    public static String getEnvironmentOIDCToken() {
+        return null == AuthUtils.environmentOIDCToken ?
+                System.getenv("ALIBABA_CLOUD_OIDC_TOKEN")
+                : AuthUtils.environmentOIDCToken;
+    }
+
+    public static void setEnvironmentOIDCToken(String environmentOIDCToken) {
+        AuthUtils.environmentOIDCToken = environmentOIDCToken;
     }
 
     public static String getEnvironmentOIDCTokenFilePath() {
