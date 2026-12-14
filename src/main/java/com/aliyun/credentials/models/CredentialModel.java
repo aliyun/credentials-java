@@ -13,6 +13,13 @@ public class CredentialModel extends TeaModel implements AlibabaCloudCredentials
     public String bearerToken;
     public String type;
     public String providerName;
+    /**
+     * Ordered source/action/type codes (for example "e,a,r,t") describing how
+     * this snapshot was acquired. It belongs to the same acquisition as the
+     * material fields above and stays empty for producers that cannot report
+     * one, so every consumer has to keep its provider-name fallback.
+     */
+    public String credentialPath;
     public long expiration;
 
     private CredentialModel(Builder builder) {
@@ -22,6 +29,7 @@ public class CredentialModel extends TeaModel implements AlibabaCloudCredentials
         this.bearerToken = builder.bearerToken;
         this.type = builder.type;
         this.providerName = builder.providerName;
+        this.credentialPath = builder.credentialPath;
         this.expiration = builder.expiration;
     }
 
@@ -89,6 +97,19 @@ public class CredentialModel extends TeaModel implements AlibabaCloudCredentials
     }
 
     /**
+     * @return the acquisition path reported with this snapshot, or an empty
+     * string when the producer could not report one.
+     */
+    public String getCredentialPath() {
+        return credentialPath;
+    }
+
+    public CredentialModel setCredentialPath(String credentialPath) {
+        this.credentialPath = credentialPath;
+        return this;
+    }
+
+    /**
      * 对敏感信息进行模糊处理，保留首尾字符
      *
      * @param value 需要模糊处理的字符串
@@ -138,6 +159,7 @@ public class CredentialModel extends TeaModel implements AlibabaCloudCredentials
         private String bearerToken;
         private String type;
         private String providerName;
+        private String credentialPath;
         private long expiration;
 
         public Builder accessKeyId(String accessKeyId) {
@@ -167,6 +189,11 @@ public class CredentialModel extends TeaModel implements AlibabaCloudCredentials
 
         public Builder providerName(String providerName) {
             this.providerName = providerName;
+            return this;
+        }
+
+        public Builder credentialPath(String credentialPath) {
+            this.credentialPath = credentialPath;
             return this;
         }
 

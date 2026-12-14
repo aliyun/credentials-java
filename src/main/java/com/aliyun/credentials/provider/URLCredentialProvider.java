@@ -132,6 +132,7 @@ public class URLCredentialProvider extends SessionCredentialsProvider {
                 .securityToken(map.get("SecurityToken"))
                 .type(AuthConstant.CREDENTIALS_URI)
                 .providerName(this.getProviderName())
+                .credentialPath(CredentialPath.SOURCE_URI + "," + CredentialPath.TYPE_STS)
                 .expiration(expiration)
                 .build();
         return RefreshResult.builder(credential)

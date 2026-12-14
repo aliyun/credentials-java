@@ -4,6 +4,7 @@ import com.aliyun.credentials.exception.CredentialException;
 import com.aliyun.credentials.http.*;
 import com.aliyun.credentials.models.CredentialModel;
 import com.aliyun.credentials.utils.AuthConstant;
+import com.aliyun.credentials.utils.CredentialPath;
 import com.aliyun.credentials.utils.ParameterHelper;
 import com.aliyun.credentials.utils.ProviderName;
 import com.aliyun.credentials.utils.StringUtils;
@@ -141,6 +142,8 @@ public class OAuthCredentialsProvider extends SessionCredentialsProvider {
                 .securityToken(securityToken)
                 .type(AuthConstant.STS)
                 .providerName(this.getProviderName())
+                .credentialPath(CredentialPath.SOURCE_PARAMS + "," + CredentialPath.ACTION_OAUTH
+                        + "," + CredentialPath.TYPE_STS)
                 .expiration(expirationMs)
                 .build();
         return RefreshResult.builder(credential)

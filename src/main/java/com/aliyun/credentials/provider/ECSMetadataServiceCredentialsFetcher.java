@@ -7,6 +7,7 @@ import com.aliyun.credentials.http.HttpResponse;
 import com.aliyun.credentials.http.MethodType;
 import com.aliyun.credentials.models.CredentialModel;
 import com.aliyun.credentials.utils.AuthConstant;
+import com.aliyun.credentials.utils.CredentialPath;
 import com.aliyun.credentials.utils.ParameterHelper;
 import com.aliyun.credentials.utils.ProviderName;
 import com.aliyun.credentials.utils.StringUtils;
@@ -141,6 +142,8 @@ public class ECSMetadataServiceCredentialsFetcher {
                 .securityToken(result.get("SecurityToken"))
                 .type(AuthConstant.ECS_RAM_ROLE)
                 .providerName(ProviderName.ECS_RAM_ROLE)
+                .credentialPath(CredentialPath.SOURCE_INSTANCE + "," + CredentialPath.ACTION_INSTANCE_ROLE
+                        + "," + CredentialPath.TYPE_STS)
                 .expiration(expiration)
                 .build();
         return RefreshResult.builder(credential)

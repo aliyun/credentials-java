@@ -78,6 +78,7 @@ public class RsaKeyPairCredentialProvider extends SessionCredentialsProvider {
         this.readTimeout = builder.readTimeout == null ? 10000 : builder.readTimeout;
         this.publicKeyId = Validate.notNull(builder.publicKeyId, "PublicKeyId must not be null.");
         this.privateKey = Validate.notNull(builder.privateKey, "PrivateKey must not be null.");
+        this.privateKeyFile = builder.privateKeyFile;
         if (!StringUtils.isEmpty(builder.STSEndpoint)) {
             this.STSEndpoint = builder.STSEndpoint;
         } else {
@@ -148,6 +149,9 @@ public class RsaKeyPairCredentialProvider extends SessionCredentialsProvider {
                 .accessKeySecret(result.get("SessionAccessKeySecret"))
                 .type(AuthConstant.RSA_KEY_PAIR)
                 .providerName(this.getProviderName())
+                .credentialPath((StringUtils.isEmpty(this.privateKeyFile)
+                        ? CredentialPath.SOURCE_PARAMS : CredentialPath.SOURCE_RSA_FILE)
+                        + "," + CredentialPath.ACTION_RSA + "," + CredentialPath.TYPE_AK)
                 .expiration(expiration)
                 .build();
         return RefreshResult.builder(credential)
@@ -177,6 +181,7 @@ public class RsaKeyPairCredentialProvider extends SessionCredentialsProvider {
 
     public void setPrivateKey(String privateKey) {
         this.privateKey = privateKey;
+        this.privateKeyFile = null;
     }
 
     public String getRegionId() {
@@ -258,6 +263,7 @@ public class RsaKeyPairCredentialProvider extends SessionCredentialsProvider {
         private Boolean enableVpc;
         private String publicKeyId;
         private String privateKey;
+        private String privateKeyFile;
 
         public Builder durationSeconds(Integer durationSeconds) {
             this.durationSeconds = durationSeconds;
@@ -304,12 +310,14 @@ public class RsaKeyPairCredentialProvider extends SessionCredentialsProvider {
         public Builder privateKeyFile(String privateKeyFile) {
             if (!StringUtils.isEmpty(privateKeyFile)) {
                 this.privateKey = AuthUtils.getPrivateKey(privateKeyFile);
+                this.privateKeyFile = privateKeyFile;
             }
             return this;
         }
 
         public Builder privateKey(String privateKey) {
             this.privateKey = privateKey;
+            this.privateKeyFile = null;
             return this;
         }
 

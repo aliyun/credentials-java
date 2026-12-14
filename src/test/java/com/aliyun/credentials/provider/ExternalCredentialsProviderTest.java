@@ -40,6 +40,7 @@ public class ExternalCredentialsProviderTest {
         Assert.assertEquals("ak", credential.getAccessKeyId());
         Assert.assertEquals("sk", credential.getAccessKeySecret());
         Assert.assertNull(credential.getSecurityToken());
+        Assert.assertEquals("x,a", credential.getCredentialPath());
         Assert.assertEquals("external", credential.getProviderName());
     }
 
@@ -60,6 +61,8 @@ public class ExternalCredentialsProviderTest {
         Assert.assertEquals("ak", credential.getAccessKeyId());
         Assert.assertEquals("sk", credential.getAccessKeySecret());
         Assert.assertEquals("token", credential.getSecurityToken());
+        Assert.assertEquals("x,t", credential.getCredentialPath());
+        Assert.assertEquals("x,t", provider.getCredentials().getCredentialPath());
         Assert.assertEquals("token", capturedToken.get());
         Assert.assertTrue(capturedExpiration.get() > 0);
     }

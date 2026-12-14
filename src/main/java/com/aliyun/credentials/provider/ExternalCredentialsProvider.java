@@ -4,6 +4,7 @@ import com.aliyun.credentials.exception.CredentialException;
 import com.aliyun.credentials.models.CredentialModel;
 import com.aliyun.credentials.utils.AuthConstant;
 import com.aliyun.credentials.utils.CommandLineUtils;
+import com.aliyun.credentials.utils.CredentialPath;
 import com.aliyun.credentials.utils.ProviderName;
 import com.aliyun.credentials.utils.StringUtils;
 import com.google.gson.Gson;
@@ -60,13 +61,15 @@ public class ExternalCredentialsProvider implements AlibabaCloudCredentialsProvi
                 }
             }
         }
+        CredentialModel snapshot = this.credential;
         return CredentialModel.builder()
-                .accessKeyId(this.credential.getAccessKeyId())
-                .accessKeySecret(this.credential.getAccessKeySecret())
-                .securityToken(this.credential.getSecurityToken())
-                .type(this.credential.getType())
+                .accessKeyId(snapshot.getAccessKeyId())
+                .accessKeySecret(snapshot.getAccessKeySecret())
+                .securityToken(snapshot.getSecurityToken())
+                .type(snapshot.getType())
                 .providerName(this.getProviderName())
-                .expiration(this.credential.getExpiration())
+                .credentialPath(snapshot.getCredentialPath())
+                .expiration(snapshot.getExpiration())
                 .build();
     }
 
@@ -121,6 +124,7 @@ public class ExternalCredentialsProvider implements AlibabaCloudCredentialsProvi
                 .securityToken(response.securityToken)
                 .type(StringUtils.isEmpty(response.securityToken) ? AuthConstant.ACCESS_KEY : AuthConstant.STS)
                 .providerName(this.getProviderName())
+                .credentialPath(CredentialPath.path(CredentialPath.SOURCE_EXTERNAL, response.securityToken))
                 .expiration(expiration)
                 .build();
     }

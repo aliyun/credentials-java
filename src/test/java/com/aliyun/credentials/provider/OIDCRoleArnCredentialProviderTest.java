@@ -139,22 +139,21 @@ public class OIDCRoleArnCredentialProviderTest {
         CompatibleUrlConnClient client = mock(CompatibleUrlConnClient.class);
         HttpResponse response = new HttpResponse("test?test=test");
         response.setResponseCode(200);
-        response.setHttpContent("null".getBytes(), "UTF-8", FormatType.JSON);
-        when(client.syncInvoke(ArgumentMatchers.<HttpRequest>any())).thenReturn(response);
-        try {
-            provider.createCredential(client);
-            Assert.fail();
-        } catch (Exception e) {
-            Assert.assertTrue(e.getMessage().contains("Error retrieving credentials from OIDC result"));
-        }
-
-        response.setHttpContent("{\"Credentials\":{\"Expiration\":\"2019-12-12T1:1:1Z\"}}".getBytes(), "UTF-8", FormatType.JSON);
-        when(client.syncInvoke(ArgumentMatchers.<HttpRequest>any())).thenReturn(response);
-        try {
-            provider.createCredential(client);
-            Assert.fail();
-        } catch (Exception e) {
-            Assert.assertTrue(e.getMessage().contains("Error retrieving credentials from OIDC result"));
+        for (String payload : new String[]{
+                "null",
+                "{}",
+                "{\"Credentials\":{}}",
+                "{\"Credentials\":{\"AccessKeyId\":\"test\"}}",
+                "{\"Credentials\":{\"AccessKeyId\":\"test\",\"AccessKeySecret\":\"test\"}}"
+        }) {
+            response.setHttpContent(payload.getBytes(), "UTF-8", FormatType.JSON);
+            when(client.syncInvoke(ArgumentMatchers.<HttpRequest>any())).thenReturn(response);
+            try {
+                provider.createCredential(client);
+                Assert.fail("Expected incomplete credentials to be rejected");
+            } catch (Exception e) {
+                Assert.assertTrue(e.getMessage().contains("Error retrieving credentials from OIDC result"));
+            }
         }
         provider.close();
     }
