@@ -10,6 +10,7 @@ import com.aliyun.credentials.utils.AuthConstant;
 import com.aliyun.credentials.utils.AuthUtils;
 import org.junit.Assert;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 
 import java.io.IOException;
@@ -17,6 +18,7 @@ import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class RamRoleArnCredentialProviderTest {
@@ -130,6 +132,8 @@ public class RamRoleArnCredentialProviderTest {
                                 .build())
                         .build())
                 .roleArn("acs:ram::123:role/test")
+                .externalId("for-test")
+                .durationSeconds(900)
                 .build();
         CompatibleUrlConnClient client = mock(CompatibleUrlConnClient.class);
         HttpResponse response = new HttpResponse("test?test=test");
@@ -138,6 +142,15 @@ public class RamRoleArnCredentialProviderTest {
                 "\"AccessKeySecret\":\"test\",\"SecurityToken\":\"test\"}}").getBytes(), "UTF-8", FormatType.JSON);
         when(client.syncInvoke(ArgumentMatchers.<HttpRequest>any())).thenReturn(response);
         Assert.assertEquals("test", provider.createCredential(client).value().getAccessKeyId());
+
+        ArgumentCaptor<HttpRequest> sent = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(client).syncInvoke(sent.capture());
+        HttpRequest request = sent.getValue();
+        Assert.assertEquals("AssumeRole", request.getUrlParameters().get("Action"));
+        Assert.assertEquals("acs:ram::123:role/test", request.getUrlParameters().get("RoleArn"));
+        Assert.assertEquals("source-token", request.getUrlParameters().get("SecurityToken"));
+        Assert.assertEquals("for-test", request.getUrlParameters().get("ExternalId"));
+        Assert.assertEquals("900", request.getUrlParameters().get("DurationSeconds"));
 
         for (String payload : new String[]{
                 "null",
