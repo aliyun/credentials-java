@@ -13,7 +13,8 @@ import org.junit.Test;
 
 public class HttpClientTest {
     private static final String EXTERNAL_ID = "for-test";
-    private static final int DURATION_SECONDS = 900;
+    // The provider refreshes 15 minutes before expiry. Keep a cacheable session for the reuse assertions.
+    private static final int DURATION_SECONDS = 1800;
 
     @Test
     public void exchangeGitHubTokenAndAssumeTestRole() {
