@@ -5,6 +5,9 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+permissions:
+  contents: read
+
 jobs:
   build:
 
@@ -16,17 +19,15 @@ jobs:
       fail-fast: false
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Set up java
-        uses: actions/setup-java@v1
+        uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: ${{ matrix.java }}
       - name: Test
         run: mvn test -B
-        env:
-          RAMAccessKeyId: ${{ secrets.RAMACCESSKEYID }}
-          RAMAccessKeySecret: ${{ secrets.RAMACCESSKEYSECRET }}
-          roleArn: ${{ secrets.ROLEARN }}
+
       - name: Upload Coverage Report
         uses: codecov/codecov-action@v4
         with:
@@ -41,17 +42,15 @@ jobs:
       fail-fast: false
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Set up java
-        uses: actions/setup-java@v1
+        uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: ${{ matrix.java }}
       - name: Test
         run: mvn test -B
-        env:
-          RAMAccessKeyId: ${{ secrets.RAMACCESSKEYID }}
-          RAMAccessKeySecret: ${{ secrets.RAMACCESSKEYSECRET }}
-          roleArn: ${{ secrets.ROLEARN }}
+
       - name: Upload Coverage Report
         uses: codecov/codecov-action@v4
         with:
